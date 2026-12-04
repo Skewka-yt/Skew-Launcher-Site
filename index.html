@@ -168,8 +168,10 @@
   <footer>Skew Visuals v1.1 & Skew Launcher v1.0 • Релиз 10 декабря • Не связано с Mojang AB</footer>
 
   <script>
-    const SUPABASE_URL = "https://xqmienyoevpcygcojvgx.supabase.co";
+    const SUPABASE_URL = "https://supabase.co";
     const SUPABASE_KEY = "sb_publishable_hGTiAyXlGScp7hl_N781EA_gxhvMsbT";
+    const DEV_EMAIL = "skew6253@gmail.com";
+    const DEV_NICKS = ["skew_yt", "skewka", "skewka_yt"];
     let mode = "login";
 
     function scrollToId(id) {
@@ -192,10 +194,15 @@
       el.innerText = msg;
     }
 
-    function getRoleHtml(nick) {
+    function getRoleHtml(nick, email) {
       const n = (nick || "").toLowerCase();
-      if (n === "skew_yt" || n === "skewka") return '<span class="role-dev">Роль: [DEV] Создатель проекта</span>';
-      if (n === "km1t1ion_yt" || n === "syxar1k") return '<span class="role-beta">Роль: [BETA] Бета-тестер</span>';
+      const e = (email || "").toLowerCase();
+      if (e === DEV_EMAIL && DEV_NICKS.includes(n)) {
+        return '<span class="role-dev">Роль: [DEV] Создатель проекта</span>';
+      }
+      if (n === "km1t1ion_yt" || n === "syxar1k") {
+        return '<span class="role-beta">Роль: [BETA] Бета-тестер</span>';
+      }
       return '<span class="role-user">Роль: [USER] Игрок</span>';
     }
 
@@ -209,6 +216,9 @@
       try {
         if (mode === "reg") {
           if (!nick || nick.length < 3) return setStatus("Введите игровой ник (от 3 символов)!", "err");
+          if (DEV_NICKS.includes(nick.toLowerCase()) && email.toLowerCase() !== DEV_EMAIL) {
+            return setStatus("Этот ник зарезервирован создателем проекта!", "err");
+          }
           setStatus("Создание Skew ID...", "ok");
           const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
             method: "POST",
@@ -245,7 +255,7 @@
         document.getElementById("user-view").style.display = "block";
         document.getElementById("prof-nick").innerText = u.nick;
         document.getElementById("prof-email").innerText = "Email: " + u.email;
-        document.getElementById("prof-role").innerHTML = getRoleHtml(u.nick);
+        document.getElementById("prof-role").innerHTML = getRoleHtml(u.nick, u.email);
       } else {
         document.getElementById("guest-view").style.display = "block";
         document.getElementById("user-view").style.display = "none";
