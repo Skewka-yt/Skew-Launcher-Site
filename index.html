@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skew Visuals v1.1 & Skew ID — Официальный сайт</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    :root {
+      --bg: #16181c;
+      --card: #21242b;
+      --card-hover: #292d36;
+      --border: #303540;
+      --accent: #1bd96a;
+      --accent-hover: #17b859;
+      --text: #eef1f5;
+      --muted: #9ba3b0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    header {
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: 0.4px; }
+    .logo span.badge { background: rgba(27,217,106,0.15); color: var(--accent); font-size: 12px; padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(27,217,106,0.3); }
+    nav { display: flex; gap: 10px; }
+    nav button {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: 0.15s;
+    }
+    nav button:hover, nav button.active { background: var(--card-hover); color: var(--text); border-color: var(--border); }
+    main { max-width: 1040px; width: 100%; margin: 32px auto; padding: 0 20px; flex: 1; }
+    .grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+    h1 { font-size: 30px; font-weight: 800; margin-bottom: 10px; }
+    h2 { font-size: 19px; font-weight: 700; margin-bottom: 14px; }
+    p { color: var(--muted); line-height: 1.55; font-size: 14.5px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--accent); color: #0c120e; font-weight: 700; font-size: 14px;
+      padding: 11px 18px; border-radius: 9px; border: none; cursor: pointer; text-decoration: none; transition: 0.15s;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-sec { background: var(--card-hover); color: var(--text); border: 1px solid var(--border); }
+    .btn-sec:hover { border-color: var(--muted); }
+    .btn-danger { background: rgba(255,77,77,0.15); color: #ff6b6b; border: 1px solid rgba(255,77,77,0.3); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .features { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+    .feat { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .feat b { display: block; font-size: 14px; margin-bottom: 4px; color: var(--text); }
+    .feat span { font-size: 12.5px; color: var(--muted); }
+    .versions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .ver { background: var(--bg); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--accent); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tabs button { background: none; border: none; color: var(--muted); font-weight: 700; font-size: 14px; cursor: pointer; padding: 6px 10px; border-radius: 6px; }
+    .tabs button.active { background: var(--bg); color: var(--accent); }
+    label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 5px; margin-top: 12px; }
+    input {
+      width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: 10px 12px; border-radius: 8px; font-size: 14px; outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    .status { margin-top: 12px; font-size: 13px; padding: 9px 12px; border-radius: 8px; display: none; }
+    .status.ok { display: block; background: rgba(27,217,106,0.14); color: var(--accent); border: 1px solid rgba(27,217,106,0.3); }
+    .status.err { display: block; background: rgba(255,85,85,0.14); color: #ff7b7b; border: 1px solid rgba(255,85,85,0.3); }
+    .profile-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .role-dev { color: #c084fc; font-weight: 800; }
+    .role-beta { color: #38bdf8; font-weight: 800; }
+    .role-user { color: var(--accent); font-weight: 800; }
+    .team-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+    .team-row:last-child { border-bottom: none; }
+    footer { text-align: center; padding: 20px; color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--border); margin-top: 40px; }
+  </style>
+</head>
+    <body>
+  <header>
+    <div class="logo">
+      <span>SKEW VISUALS</span>
+      <span class="badge">Mod v1.1 • Launcher v1.0</span>
+    </div>
+    <nav>
+      <button class="active" onclick="scrollToId('hero')">Обзор</button>
+      <button onclick="scrollToId('auth-card')">Skew ID</button>
+      <button onclick="scrollToId('team-card')">Команда</button>
+    </nav>
+  </header>
+
+  <main>
+    <div class="grid" id="hero">
+      <div class="card">
+        <h1>Визуалы нового уровня для Minecraft Fabric</h1>
+        <p>Лёгкий клиентский мод <b>Skew Visuals v1.1</b> с пиксельным редактором прицела 11×11, перетаскиваемым HUD, боевыми индикаторами, косметикой и фирменным <b>Skew Launcher v1.0</b>.</p>
+
+        <div class="versions">
+          <span class="ver">Fabric 1.16.5</span>
+          <span class="ver">Fabric 1.19.4</span>
+          <span class="ver">Fabric 1.20.1–1.20.4</span>
+          <span class="ver">Fabric 1.21.1–1.21.4</span>
+          <span class="ver">Fabric 1.21.11</span>
+          <span class="ver">Fabric 26.1+</span>
+        </div>
+
+        <div class="actions">
+          <a class="btn" id="launcher-dl" href="https://github.com" target="_blank">⬇ Скачать Skew Launcher v1.0 (.exe)</a>
+          <a class="btn btn-sec" href="https://modrinth.com" target="_blank">Modrinth</a>
+        </div>
+
+        <div class="features">
+          <div class="feat"><b>🎯 Редактор прицела 11×11</b><span>7 встроенных стилей + рисование пикселями с RGB.</span></div>
+          <div class="feat"><b>🖥 Свободный HUD</b><span>Watermark, Keystrokes + CPS, броня и таймеры зелий.</span></div>
+          <div class="feat"><b>⚔ PvP & Бой</b><span>Target HUD, счётчик комбо и дистанции, частицы удара.</span></div>
+          <div class="feat"><b>👑 Косметика Skew ID</b><span>Китайская шляпа, кибер-крылья, нимб, аура и шлейф.</span></div>
+        </div>
+      </div>
+
+      <div class="card" id="auth-card">
+        <h2>Аккаунт Skew ID</h2>
+        <p style="margin-bottom:14px;">Единый аккаунт для сайта и входа в <b>Skew Launcher v1.0</b>.</p>
+
+        <div id="guest-view">
+          <div class="tabs">
+            <button id="tab-login" class="active" onclick="switchMode('login')">Вход</button>
+            <button id="tab-reg" onclick="switchMode('reg')">Регистрация</button>
+          </div>
+
+          <div id="nick-wrap" style="display:none;">
+            <label>Игровой никнейм (Minecraft)</label>
+            <input type="text" id="nick" placeholder="Например: Player123" maxlength="16" />
+          </div>
+
+          <label>Электронная почта (Email)</label>
+          <input type="email" id="email" placeholder="you@example.com" />
+
+          <label>Пароль (минимум 6 символов)</label>
+          <input type="password" id="password" placeholder="••••••••" />
+
+          <div class="actions">
+            <button class="btn" style="width:100%;" id="submit-btn" onclick="handleAuth()">Войти в Skew ID</button>
+          </div>
+          <div class="status" id="auth-status"></div>
+        </div>
+
+        <div id="user-view" style="display:none;">
+          <div class="profile-box">
+            <div style="font-size:12px; color:var(--muted);">АКТИВНЫЙ ПРОФИЛЬ SKEW ID</div>
+            <div style="font-size:20px; font-weight:800; margin:6px 0;" id="prof-nick">Player</div>
+            <div style="font-size:13px;" id="prof-role">Роль: [USER]</div>
+            <div style="font-size:12.5px; color:var(--muted); margin-top:6px;" id="prof-email"></div>
+          </div>
+          <p style="margin-top:12px; font-size:13px;">Используйте эту же почту и пароль для входа в <b>Skew Launcher v1.0</b>.</p>
+          <div class="actions">
+            <button class="btn btn-danger" style="width:100%;" onclick="logout()">Выйти из аккаунта</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="team-card" style="margin-top:24px;">
+      <h2>Команда проекта Skew Visuals</h2>
+      <div class="team-row"><span><b>SKEW_YT</b> — Создатель, главный разработчик мода и лаунчера</span><span class="role-dev">[DEV]</span></div>
+      <div class="team-row"><span><b>Km1t1ion_YT</b> — Официальный бета-тестер</span><span class="role-beta">[BETA]</span></div>
+      <div class="team-row"><span><b>syxar1k</b> — Официальный бета-тестер</span><span class="role-beta">[BETA]</span></div>
+    </div>
+  </main>
+
+  <footer>Skew Visuals v1.1 & Skew Launcher v1.0 • Релиз 10 декабря • Не связано с Mojang AB</footer>
+
+  <script>
+    const SUPABASE_URL = "https://supabase.co";
+    const SUPABASE_KEY = "sb_publishable_hGTiAyXlGScp7hl_N781EA_gxhvMsbT";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let mode = "login";
+
+    function scrollToId(id) {
+      document.getElementById(id).scrollIntoView({ behavior: "smooth" });
+    }
+
+    function switchMode(m) {
+      mode = m;
+      document.getElementById("tab-login").className = m === "login" ? "active" : "";
+      document.getElementById("tab-reg").className = m === "reg" ? "active" : "";
+      document.getElementById("nick-wrap").style.display = m === "reg" ? "block" : "none";
+      document.getElementById("submit-btn").innerText = m === "reg" ? "Создать аккаунт Skew ID" : "Войти в Skew ID";
+      setStatus("", "");
+    }
+
+    function setStatus(msg, type) {
+      const el = document.getElementById("auth-status");
+      if (!msg) { el.style.display = "none"; return; }
+      el.className = "status " + type;
+      el.innerText = msg;
+    }
+
+    function getRoleHtml(nick) {
+      const n = (nick || "").toLowerCase();
+      if (n === "skew_yt" || n === "skewka") return '<span class="role-dev">Роль: [DEV] Создатель проекта</span>';
+      if (n === "km1t1ion_yt" || n === "syxar1k") return '<span class="role-beta">Роль: [BETA] Бета-тестер</span>';
+      return '<span class="role-user">Роль: [USER] Игрок</span>';
+    }
+
+    async function handleAuth() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const nick = document.getElementById("nick").value.trim();
+
+      if (!email || !password) return setStatus("Введите почту и пароль!", "err");
+
+      if (mode === "reg") {
+        if (!nick || nick.length < 3) return setStatus("Введите игровой ник (от 3 символов)!", "err");
+        setStatus("Создание Skew ID...", "ok");
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: { data: { minecraft_nick: nick } }
+        });
+        if (error) return setStatus("Ошибка: " + error.message, "err");
+        setStatus("Аккаунт Skew ID успешно создан!", "ok");
+        checkSession();
+      } else {
+        setStatus("Вход в Skew ID...", "ok");
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) return setStatus("Неверная почта или пароль: " + error.message, "err");
+        checkSession();
+      }
+    }
+
+    async function checkSession() {
+      const { data: { user }
