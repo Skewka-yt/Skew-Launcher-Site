@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Skew Visuals v1.1 & Skew ID — Официальный сайт</title>
-  <script src="https://jsdelivr.net"></script>
+  
   <style>
     :root {
       --bg: #16181c;
@@ -170,8 +170,6 @@
   <script>
     const SUPABASE_URL = "https://supabase.co";
     const SUPABASE_KEY = "sb_publishable_hGTiAyXlGScp7hl_N781EA_gxhvMsbT";
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
     let mode = "login";
 
     function scrollToId(id) {
@@ -208,24 +206,58 @@
 
       if (!email || !password) return setStatus("Введите почту и пароль!", "err");
 
-      if (mode === "reg") {
-        if (!nick || nick.length < 3) return setStatus("Введите игровой ник (от 3 символов)!", "err");
-        setStatus("Создание Skew ID...", "ok");
-        const { data, error } = await sb.auth.signUp({
-          email,
-          password,
-          options: { data: { minecraft_nick: nick } }
-        });
-        if (error) return setStatus("Ошибка: " + error.message, "err");
-        setStatus("Аккаунт Skew ID успешно создан!", "ok");
-        checkSession();
-      } else {
-        setStatus("Вход в Skew ID...", "ok");
-        const { data, error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) return setStatus("Неверная почта или пароль: " + error.message, "err");
-        checkSession();
+      try {
+        if (mode === "reg") {
+          if (!nick || nick.length < 3) return setStatus("Введите игровой ник (от 3 символов)!", "err");
+          setStatus("Создание Skew ID...", "ok");
+          const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+            method: "POST",
+            headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password, data: { minecraft_nick: nick } })
+          });
+          const data = await res.json();
+          if (!res.ok) return setStatus("Ошибка: " + (data.msg || data.error_description || "проверьте данные"), "err");
+          localStorage.setItem("skew_user", JSON.stringify({ email, nick }));
+          renderUser();
+        } else {
+          setStatus("Вход в Skew ID...", "ok");
+          const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+            method: "POST",
+            headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password })
+          });
+          const data = await res.json();
+          if (!res.ok) return setStatus("Неверная почта или пароль!", "err");
+          const savedNick = data.user?.user_metadata?.minecraft_nick || email.split("@")[0];
+          localStorage.setItem("skew_user", JSON.stringify({ email, nick: savedNick }));
+          renderUser();
+        }
+      } catch (e) {
+        setStatus("Ошибка сети: " + e.message, "err");
       }
     }
 
-    async function checkSession() {
-      const { data: { user }
+    function renderUser() {
+      const raw = localStorage.getItem("skew_user");
+      if (raw) {
+        const u = JSON.parse(raw);
+        document.getElementById("guest-view").style.display = "none";
+        document.getElementById("user-view").style.display = "block";
+        document.getElementById("prof-nick").innerText = u.nick;
+        document.getElementById("prof-email").innerText = "Email: " + u.email;
+        document.getElementById("prof-role").innerHTML = getRoleHtml(u.nick);
+      } else {
+        document.getElementById("guest-view").style.display = "block";
+        document.getElementById("user-view").style.display = "none";
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem("skew_user");
+      renderUser();
+    }
+
+    renderUser();
+  </script>
+</body>
+</html>
